@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Platforms>AnyCPU</Platforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ProcessWatchdog\ProcessWatchdog.csproj" />
+  </ItemGroup>
+  <!-- SingleAssemblyBuild: begin -->
+  <PropertyGroup>
+	<ILRepackTargetsFile>$(MSBuildProjectDirectory)\ProcessWatchdog.Sample.SingleAssembly.targets</ILRepackTargetsFile>
+  </PropertyGroup>
+  <ItemGroup>
+	<PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.48" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- SingleAssemblyBuild: end -->
+</Project>

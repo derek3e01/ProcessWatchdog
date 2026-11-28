@@ -1,0 +1,20 @@
+<Project>
+  <Target Name="ILRepacker" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(IsCrossTargetingBuild)' != 'true'">
+	<ItemGroup>
+	  <_RepackDependencies Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' and '%(ReferenceCopyLocalPaths.DestinationSubDirectory)' == ''" />
+	  <_RepackInputs Include="@(IntermediateAssembly)" />
+	  <_RepackInputs Include="@(_RepackDependencies)" />
+	</ItemGroup>
+	<MakeDir Directories="$(IntermediateOutputPath)merged" />
+	<Delete Files="$(IntermediateOutputPath)merged\$(TargetName).pdb" />
+	<ILRepack InputAssemblies="@(_RepackInputs)"
+			  OutputFile="$(IntermediateOutputPath)merged\$(TargetFileName)"
+			  TargetKind="Dll"
+			  DebugInfo="true"
+			  Internalize="true" />
+	<Copy SourceFiles="$(IntermediateOutputPath)merged\$(TargetFileName)" DestinationFiles="$(TargetPath)" />
+	<Copy SourceFiles="$(IntermediateOutputPath)merged\$(TargetName).pdb" DestinationFiles="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(IntermediateOutputPath)merged\$(TargetName).pdb')" />
+	<Delete Files="$(TargetDir)$(TargetName).pdb" Condition="!Exists('$(IntermediateOutputPath)merged\$(TargetName).pdb')" />
+	<Delete Files="@(_RepackDependencies->'$(TargetDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

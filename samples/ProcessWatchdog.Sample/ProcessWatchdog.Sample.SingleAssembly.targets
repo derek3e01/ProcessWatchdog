@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup Condition="'$(IsCrossTargetingBuild)' != 'true' and ('$(Configuration)' == 'Release')">
+	<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <Target Name="SingleAssemblyRepack" AfterTargets="Build" Condition="'$(IsCrossTargetingBuild)' != 'true' and ('$(Configuration)' == 'Release')">
+	<Error Condition="'$(SignAssembly)' == 'true'" Text="SingleAssemblyRepack does not support signed projects. Configure ILRepack signing explicitly." />
+	<ItemGroup>
+	  <_SingleAssemblyDependencies Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' and '%(ReferenceCopyLocalPaths.DestinationSubDirectory)' == ''" />
+	  <_SingleAssemblyInputs Include="@(IntermediateAssembly)" />
+	  <_SingleAssemblyInputs Include="@(_SingleAssemblyDependencies)" />
+	</ItemGroup>
+	<MakeDir Directories="$(IntermediateOutputPath)single-assembly" />
+	<Delete Files="$(IntermediateOutputPath)single-assembly\$(TargetName).pdb" />
+	<ILRepack InputAssemblies="@(_SingleAssemblyInputs)"
+			  OutputFile="$(IntermediateOutputPath)single-assembly\$(TargetFileName)"
+			  TargetKind="SameAsPrimaryAssembly" DebugInfo="true" Internalize="true" />
+	<Copy SourceFiles="$(IntermediateOutputPath)single-assembly\$(TargetFileName)" DestinationFiles="$(TargetPath)" />
+	<Copy SourceFiles="$(IntermediateOutputPath)single-assembly\$(TargetName).pdb" DestinationFiles="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(IntermediateOutputPath)single-assembly\$(TargetName).pdb')" />
+	<Delete Files="$(TargetDir)$(TargetName).pdb" Condition="!Exists('$(IntermediateOutputPath)single-assembly\$(TargetName).pdb')" />
+	<Delete Files="@(_SingleAssemblyDependencies->'$(TargetDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

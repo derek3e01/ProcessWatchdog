@@ -1,0 +1,44 @@
+{
+  "apps": [
+    {
+      "id": "notepad",
+      "displayName": "Notepad",
+      "exeCandidates": [
+        "%SystemRoot%\\system32\\notepad.exe"
+      ],
+      "arguments": "",
+      "workingDirectory": "%SystemRoot%\\system32",
+      "useShellExecute": true,
+      "runAsAdmin": false,
+      "processNameMatches": [
+        "notepad"
+      ],
+      "postStartDelayMs": 250,
+      "readyTimeoutMs": 5000,
+      "attachIfRunning": true,
+      "retryCount": 3,
+      "retryBaseBackoffMs": 400,
+      "retryJitterMs": 150
+    },
+    {
+      "id": "paint",
+      "displayName": "Paint",
+      "exeCandidates": [
+        "%SystemRoot%\\system32\\mspaint.exe"
+      ],
+      "arguments": "",
+      "workingDirectory": "%SystemRoot%\\system32",
+      "useShellExecute": true,
+      "runAsAdmin": false,
+      "processNameMatches": [
+        "mspaint"
+      ],
+      "postStartDelayMs": 0,
+      "readyTimeoutMs": 5000,
+      "attachIfRunning": true,
+      "retryCount": 3,
+      "retryBaseBackoffMs": 400,
+      "retryJitterMs": 150
+    }
+  ]
+}

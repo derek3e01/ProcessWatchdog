@@ -12,10 +12,15 @@ using Polly.Retry;
 
 namespace ProcessWatchdog
 {
-    public sealed class ProcessRunner
+    /// <summary>Loads, launches and monitors applications described by <see cref="AppLaunchInfo"/>.</summary>
+    public sealed partial class ProcessRunner
     {
         private static readonly Random _rng = new Random();
 
+        /// <summary>Loads an <see cref="AppCatalog"/> from a JSON file.</summary>
+        /// <param name="jsonPath">Path to the JSON file.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The loaded catalog.</returns>
         public static async Task<AppCatalog> LoadCatalogAsync(string jsonPath, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(jsonPath)) throw new ArgumentNullException(nameof(jsonPath));
@@ -27,6 +32,10 @@ namespace ProcessWatchdog
             return catalog;
         }
 
+        /// <summary>Saves an <see cref="AppCatalog"/> to a JSON file.</summary>
+        /// <param name="catalog">The catalog to save.</param>
+        /// <param name="jsonPath">Destination file path.</param>
+        /// <param name="ct">Cancellation token.</param>
         public static async Task SaveCatalogAsync(AppCatalog catalog, string jsonPath, CancellationToken ct = default)
         {
             if (catalog is null) throw new ArgumentNullException(nameof(catalog));
@@ -38,6 +47,10 @@ namespace ProcessWatchdog
             await sw.WriteAsync(json).ConfigureAwait(false);
         }
 
+        /// <summary>Determines whether any process matching the app's <see cref="AppLaunchInfo.ProcessNameMatches"/> is running.</summary>
+        /// <param name="app">The application to check.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>True if a matching process is running.</returns>
         public static Task<bool> IsRunningAsync(AppLaunchInfo app, CancellationToken ct = default)
         {
             if (app is null) throw new ArgumentNullException(nameof(app));
@@ -62,9 +75,15 @@ namespace ProcessWatchdog
             }, ct);
         }
 
+        /// <summary>Launches the app unless it is already running (when attach is enabled), after any configured process waits.</summary>
+        /// <param name="app">The application to ensure is running.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The started process, or null if it was already running.</returns>
         public static async Task<Process?> EnsureRunningAsync(AppLaunchInfo app, CancellationToken ct = default)
         {
             if (app is null) throw new ArgumentNullException(nameof(app));
+
+            await WaitForDependenciesAsync(app, ct).ConfigureAwait(false);
 
             if (app.AttachIfRunning && await IsRunningAsync(app, ct).ConfigureAwait(false))
             {
@@ -74,10 +93,21 @@ namespace ProcessWatchdog
             return await LaunchWithPolicyAsync(app, ct).ConfigureAwait(false);
         }
 
-        // Launch-only
-        public static Task<Process?> LaunchAsync(AppLaunchInfo app, CancellationToken ct = default)
-            => LaunchWithPolicyAsync(app, ct);
+        /// <summary>Launches the app (after any configured process waits) without checking whether it is already running.</summary>
+        /// <param name="app">The application to launch.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The started process, if any.</returns>
+        public static async Task<Process?> LaunchAsync(AppLaunchInfo app, CancellationToken ct = default)
+        {
+            if (app is null) throw new ArgumentNullException(nameof(app));
+            await WaitForDependenciesAsync(app, ct).ConfigureAwait(false);
+            return await LaunchWithPolicyAsync(app, ct).ConfigureAwait(false);
+        }
 
+        /// <summary>Runs <see cref="EnsureRunningAsync"/> for every app in the catalog.</summary>
+        /// <param name="catalog">The catalog of apps.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The started processes (null where already running).</returns>
         public static async Task<List<Process?>> EnsureAllAsync(AppCatalog catalog, CancellationToken ct = default)
         {
             if (catalog is null) throw new ArgumentNullException(nameof(catalog));
@@ -86,6 +116,10 @@ namespace ProcessWatchdog
             return results.ToList();
         }
 
+        /// <summary>Runs <see cref="LaunchAsync"/> for every app in the catalog.</summary>
+        /// <param name="catalog">The catalog of apps.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The started processes.</returns>
         public static async Task<List<Process?>> LaunchAllAsync(AppCatalog catalog, CancellationToken ct = default)
         {
             if (catalog is null) throw new ArgumentNullException(nameof(catalog));
@@ -118,7 +152,7 @@ namespace ProcessWatchdog
                                        : Environment.ExpandEnvironmentVariables(app.WorkingDirectory),
                     UseShellExecute = app.UseShellExecute,
                 };
-                if (app.UseShellExecute && app.RunAsAdmin)
+                if (app.UseShellExecute && app.EffectiveRunAsAdmin)
                 {
                     psi.Verb = "runas";
                 }

@@ -1,0 +1,65 @@
+# Visual Studio IDE & User Caches
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.db
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+
+# Build Outputs & Intermediate Artifacts
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+ARM/
+ARM64/
+[Tt]est[Rr]esults/
+[Bb]uild[Ll]og.*
+*.log
+*.tlog
+*.ilk
+*.pdb
+*.iobj
+*.ipdb
+*.pch
+*.idb
+
+# Auto-Generated Code & Designers
+*.g.cs
+*.g.i.cs
+*.designer.cs
+*.Designer.cs
+*.AssemblyInfo.cs
+*.AssemblyAttributes.cs
+Reference.cs
+*.generated.cs
+
+# Package Managers & Lockfiles
+packages/
+node_modules/
+.nuget/
+project.lock.json
+project.fragment.lock.json
+packages.lock.json
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Coverage, Minified Assets & Binary Blobs
+coverage/
+*.coverage
+*.coveragexml
+*.min.js
+*.min.css
+*.map
+*.nupkg
+*.snupkg
+*.zip
+*.7z
+*.exe
+*.dll

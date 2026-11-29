@@ -14,6 +14,27 @@ Release builds merge the library's managed dependencies into `src\ProcessWatchdo
 
 Edit `config\apps.json` to track your own apps.
 
+## Load and run a directory
+
+`ProcessRunner.LoadAndRunDirectoryAsync(path, extensions, recursive: false, runAll: true)` (or the `DirectoryRunOptions` overload) loads `.lnk`, `.url`, `.bat`, `.cmd`, `.ps1` and `.exe` files into an `AppCatalog` and runs them. Items run as the current user with default permissions unless the shortcut's "Run as administrator" flag or a compatibility "Run as administrator" entry applies; an optional config file (`ConfigPath`) overrides both. Items can wait for other processes with `WaitForProcesses`. See the examples below.
+
+## Examples
+
+Runnable, documented examples are in [`examples`](examples\README.md). Each has its own project and README.
+
+| # | Example | Shows |
+|---|---|---|
+| 01 | [CatalogLoadSave](examples\01-CatalogLoadSave\README.md) | `AppLaunchInfo`, `AppCatalog`, JSON save/load |
+| 02 | [EnsureRunning](examples\02-EnsureRunning\README.md) | `IsRunningAsync`, `EnsureRunningAsync`, `EnsureAllAsync` |
+| 03 | [LaunchAll](examples\03-LaunchAll\README.md) | `LaunchAsync`, `LaunchAllAsync`, cancellation |
+| 04 | [RetryAndReadiness](examples\04-RetryAndReadiness\README.md) | Retry/backoff, readiness wait, post-start delay |
+| 05 | [RunAsMode](examples\05-RunAsMode\README.md) | `RunAsAdmin`, `RunAs`, UAC |
+| 06 | [DirectoryLoad](examples\06-DirectoryLoad\README.md) | `LoadDirectoryAsync` and file-type detection |
+| 07 | [DirectoryRun](examples\07-DirectoryRun\README.md) | `LoadAndRunDirectoryAsync` |
+| 08 | [ConfigOverride](examples\08-ConfigOverride\README.md) | Config overriding run-as and settings |
+| 09 | [WaitForProcess](examples\09-WaitForProcess\README.md) | Wait for another process before launching |
+| 10 | [DirectoryWaitForProcess](examples\10-DirectoryWaitForProcess\README.md) | `WaitForProcessesAsync`, directory runs with waits |
+
 ## Configure another project
 
 From PowerShell 7.5 or later, run `scripts\Set-SingleAssemblyBuild.ps1` from a directory containing one SDK-style C# project, or use `-ProjectPath` to select a project. The default enables merging for Release only. For example, from a project directory:
